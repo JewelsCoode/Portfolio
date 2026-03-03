@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portfolio — Between Two Worlds</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --cream: #f2ead8;
+    --ink: #1a1410;
+    --rust: #c0440e;
+    --gold: #d4a843;
+    --sage: #5a7a5e;
+    --steel: #3d5a6b;
+    --paper: #e8dfc8;
+    --mist: rgba(242,234,216,0.06);
+    --warm-light: #f0ebe0;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--cream);
+    font-family: 'Crimson Pro', Georgia, serif;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* CUSTOM CURSOR */
+  #cursor {
+    position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;
+    width: 12px; height: 12px;
+    background: var(--rust);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998;
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: transform 0.25s ease, width 0.3s, height 0.3s;
+    opacity: 0.6;
+  }
+  body:hover #cursor { opacity: 1; }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    background-size: 180px;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.4rem 3rem;
+    background: linear-gradient(to bottom, rgba(26,20,16,0.95), transparent);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+  .nav-links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    opacity: 0.65;
+    transition: opacity 0.2s, color 0.2s;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+  section { position: relative; z-index: 1; }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 0 6rem;
+    gap: 4rem;
+    overflow: hidden;
+  }
+
+  .hero-map-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 70% at 80% 50%, rgba(93,122,94,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 20% 30%, rgba(192,68,14,0.06) 0%, transparent 60%);
+  }
+
+  .hero-text { position: relative; z-index: 2; }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 1.2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+  .hero-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 8vw, 8rem);
+    line-height: 0.9;
+    letter-spacing: 0.03em;
+    color: var(--cream);
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.4s forwards;
+  }
+  .hero-name span { color: var(--gold); }
+  .hero-sub {
+    font-size: 1.2rem;
+    line-height: 1.7;
+    color: rgba(242,234,216,0.7);
+    margin-top: 1.6rem;
+    font-style: italic;
+    max-width: 420px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.6s forwards;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 0.8rem;
+    margin-top: 2.4rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--gold);
+    padding: 0.9rem 2rem;
+    text-decoration: none;
+    transition: background 0.25s, transform 0.2s;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.8s forwards;
+  }
+  .hero-cta:hover { background: var(--rust); color: var(--cream); transform: translateY(-2px); }
+  .hero-cta .arrow { font-size: 1rem; transition: transform 0.2s; }
+  .hero-cta:hover .arrow { transform: translateX(4px); }
+
+  .hero-visual {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 1.2rem;
+    opacity: 0;
+    animation: fadeIn 1.2s ease 0.5s forwards;
+  }
+
+  .globe-wrap { position: relative; width: 320px; height: 320px; }
+  .globe {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 35%, rgba(93,122,94,0.35), transparent 60%),
+      radial-gradient(circle at 70% 70%, rgba(61,90,107,0.3), transparent 60%),
+      conic-gradient(from 220deg, var(--ink), #2a2018, #1e2a1e, var(--ink));
+    border: 1px solid rgba(212,168,67,0.25);
+    box-shadow: 0 0 60px rgba(212,168,67,0.08), inset 0 0 40px rgba(0,0,0,0.5);
+    animation: globeSpin 40s linear infinite;
+    position: relative; overflow: hidden;
+  }
+  .globe::after {
+    content: ''; position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 18px, rgba(212,168,67,0.04) 18px, rgba(212,168,67,0.04) 19px),
+      repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(212,168,67,0.04) 28px, rgba(212,168,67,0.04) 29px);
+    border-radius: 50%;
+  }
+  @keyframes globeSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .location-pins { position: absolute; inset: 0; animation: globeSpinReverse 40s linear infinite; }
+  @keyframes globeSpinReverse { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+
+  .pin {
+    position: absolute; display: flex; flex-direction: column; align-items: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em;
+  }
+  .pin-dot {
+    width: 10px; height: 10px; border-radius: 50%; border: 2px solid;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .pin-label { margin-top: 3px; white-space: nowrap; }
+  .pin.usa { top: 38%; left: 18%; color: var(--rust); }
+  .pin.usa .pin-dot { background: rgba(192,68,14,0.3); border-color: var(--rust); }
+  .pin.de { top: 28%; left: 62%; color: var(--gold); }
+  .pin.de .pin-dot { background: rgba(212,168,67,0.3); border-color: var(--gold); }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+    50% { box-shadow: 0 0 0 6px transparent; opacity: 0.7; }
+  }
+
+  .status-tags { display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center; }
+  .tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em;
+    padding: 0.35rem 0.75rem; border: 1px solid rgba(242,234,216,0.15);
+    color: rgba(242,234,216,0.55); text-transform: uppercase;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .tag:hover { border-color: var(--gold); color: var(--gold); }
+  .tag.active { border-color: var(--rust); color: var(--rust); }
+
+  .scroll-hint {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.25em;
+    color: rgba(242,234,216,0.35); text-transform: uppercase;
+    animation: fadeIn 1s ease 2s both;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.9; } }
+
+  /* ===== STORY ===== */
+  #story {
+    padding: 8rem 6rem;
+    display: grid; grid-template-columns: 1fr 2fr; gap: 6rem; align-items: start;
+  }
+  .story-label {
+    font-family: 'Bebas Neue', sans-serif; font-size: 5rem; line-height: 1;
+    color: rgba(212,168,67,0.12); letter-spacing: 0.05em;
+    writing-mode: vertical-rl; text-orientation: mixed;
+    transform: rotate(180deg); align-self: center;
+  }
+  .story-content h2 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 2.8rem;
+    letter-spacing: 0.06em; color: var(--cream); margin-bottom: 1.8rem;
+  }
+  .story-content h2 em { color: var(--gold); font-style: normal; }
+  .story-content p {
+    font-size: 1.15rem; line-height: 1.85;
+    color: rgba(242,234,216,0.72); margin-bottom: 1.4rem;
+  }
+  .story-content p strong { color: var(--cream); font-weight: 400; }
+
+  .timeline {
+    margin-top: 2.5rem; display: flex; flex-direction: column; gap: 0;
+    border-left: 1px solid rgba(212,168,67,0.2); padding-left: 2rem;
+  }
+  .tl-item {
+    position: relative; padding-bottom: 2rem;
+    opacity: 0; transform: translateX(-16px); transition: opacity 0.5s, transform 0.5s;
+  }
+  .tl-item.visible { opacity: 1; transform: translateX(0); }
+  .tl-item::before {
+    content: ''; position: absolute; left: -2rem; top: 6px;
+    width: 8px; height: 8px; border-radius: 50%; background: var(--gold);
+    transform: translateX(-3.5px); box-shadow: 0 0 12px rgba(212,168,67,0.4);
+  }
+  .tl-year {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+    letter-spacing: 0.2em; color: var(--rust); text-transform: uppercase; margin-bottom: 0.3rem;
+  }
+  .tl-desc { font-size: 1rem; color: rgba(242,234,216,0.65); line-height: 1.6; }
+
+  /* ===== HOBBIES — BENTO (LIGHT SECTION) ===== */
+  #hobbies {
+    background: var(--warm-light);
+    color: var(--ink);
+    padding: 7rem 5rem;
+    position: relative; z-index: 1;
+  }
+  .hobbies-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 2.8rem;
+  }
+  .hobbies-header h2 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem;
+    letter-spacing: 0.1em; color: var(--ink); line-height: 1;
+  }
+  .hobbies-header h2 em { color: var(--rust); font-style: normal; }
+  .hobbies-header p {
+    font-style: italic; color: rgba(26,20,16,0.42); font-size: 1rem;
+    max-width: 220px; text-align: right; line-height: 1.5;
+  }
+
+  /* BENTO GRID */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: 168px;
+    gap: 13px;
+  }
+
+  .bc {
+    border-radius: 18px; padding: 1.7rem 1.9rem;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    cursor: none; position: relative; overflow: hidden;
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s;
+  }
+  .bc:hover { transform: scale(1.025) translateY(-3px); box-shadow: 0 22px 55px rgba(0,0,0,0.2); }
+
+  .bc .bg-e {
+    position: absolute; bottom: -14px; right: 2px;
+    font-size: 7.5rem; line-height: 1; opacity: 0.15; pointer-events: none;
+    transition: opacity 0.35s, transform 0.35s;
+  }
+  .bc:hover .bg-e { opacity: 0.25; transform: scale(1.1) rotate(-8deg); }
+
+  .bc .lbl {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.57rem;
+    letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.6;
+    margin-bottom: 0.3rem; position: relative; z-index: 2;
+  }
+  .bc .ttl {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.65rem;
+    letter-spacing: 0.06em; line-height: 1; position: relative; z-index: 2;
+  }
+  .bc .dsc {
+    font-size: 0.8rem; line-height: 1.55; opacity: 0.75;
+    margin-top: 0.4rem; font-style: italic; position: relative; z-index: 2;
+    display: none;
+  }
+  .bc.show-desc .dsc { display: block; }
+
+  .c3  { grid-column: span 3; }
+  .c4  { grid-column: span 4; }
+  .c5  { grid-column: span 5; }
+  .c7  { grid-column: span 7; }
+  .r2  { grid-row: span 2; }
+
+  .games   { background: #1b3a5c; color: #e8f3fd; }
+  .reading { background: #fff8ee; color: #2c1a0e; border: 1.5px solid rgba(26,20,16,0.09); }
+  .fitness { background: #1e4d2b; color: #e4f5e8; }
+  .music   { background: #3b1260; color: #f2e8ff; }
+  .travel  { background: linear-gradient(140deg, #b83d0c 0%, #e07228 100%); color: #fff5ee; }
+  .self    { background: #c99b30; color: #2c1e00; }
+  .cook    { background: #7a2e1e; color: #fff0ed; }
+  .photo   { background: #1e2f3d; color: #d8ecff; }
+
+  /* ===== PROJECTS ===== */
+  #projects { padding: 8rem 6rem; }
+  #projects h2 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 3rem;
+    letter-spacing: 0.1em; margin-bottom: 0.5rem;
+  }
+  #projects .section-sub {
+    font-style: italic; color: rgba(242,234,216,0.45); margin-bottom: 3.5rem; font-size: 1.05rem;
+  }
+  .projects-list { display: flex; flex-direction: column; gap: 1px; }
+  .project-item {
+    display: grid; grid-template-columns: 80px 1fr auto;
+    align-items: center; gap: 2rem; padding: 2rem 0;
+    border-bottom: 1px solid rgba(212,168,67,0.1);
+    cursor: none; position: relative; transition: padding-left 0.3s;
+  }
+  .project-item:hover { padding-left: 1rem; }
+  .project-item:hover .project-num { color: var(--rust); }
+  .project-num {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+    letter-spacing: 0.2em; color: rgba(242,234,216,0.25); transition: color 0.3s;
+  }
+  .project-info h3 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem;
+    letter-spacing: 0.06em; color: var(--cream); margin-bottom: 0.3rem;
+  }
+  .project-info p { font-size: 0.9rem; color: rgba(242,234,216,0.5); font-style: italic; }
+  .project-tags { display: flex; gap: 0.5rem; }
+  .project-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; letter-spacing: 0.12em;
+    padding: 0.25rem 0.6rem; text-transform: uppercase;
+    border: 1px solid rgba(212,168,67,0.25); color: var(--gold);
+  }
+
+  /* ===== WORLD ===== */
+  #world {
+    padding: 6rem; display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: center;
+    background: linear-gradient(135deg, rgba(90,122,94,0.04) 0%, rgba(61,90,107,0.04) 100%);
+  }
+  .world-text h2 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 2.8rem;
+    letter-spacing: 0.06em; margin-bottom: 1.5rem; line-height: 1.05;
+  }
+  .world-text h2 span { color: var(--sage); }
+  .world-text p { font-size: 1.1rem; line-height: 1.85; color: rgba(242,234,216,0.65); margin-bottom: 1.2rem; }
+  .country-cards { display: flex; flex-direction: column; gap: 1rem; }
+  .country-card {
+    display: flex; align-items: center; gap: 1.5rem; padding: 1.5rem;
+    border: 1px solid rgba(242,234,216,0.08);
+    background: rgba(242,234,216,0.02);
+    transition: border-color 0.3s, background 0.3s; cursor: none;
+  }
+  .country-card:hover { border-color: var(--gold); background: rgba(212,168,67,0.04); }
+  .country-flag { font-size: 2.4rem; }
+  .country-info h4 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem;
+    letter-spacing: 0.08em; color: var(--cream);
+  }
+  .country-info p { font-size: 0.88rem; color: rgba(242,234,216,0.5); font-style: italic; }
+
+  /* ===== CONTACT ===== */
+  #contact {
+    padding: 8rem 6rem; text-align: center; position: relative; overflow: hidden;
+  }
+  #contact::before {
+    content: 'HELLO'; position: absolute;
+    font-family: 'Bebas Neue', sans-serif; font-size: 22vw;
+    color: rgba(212,168,67,0.04); top: 50%; left: 50%;
+    transform: translate(-50%, -50%); letter-spacing: 0.1em;
+    pointer-events: none; white-space: nowrap;
+  }
+  #contact h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    letter-spacing: 0.08em; margin-bottom: 1rem; position: relative; z-index: 1;
+  }
+  #contact h2 span { color: var(--gold); }
+  #contact p {
+    font-size: 1.1rem; color: rgba(242,234,216,0.55); font-style: italic;
+    margin-bottom: 3rem; position: relative; z-index: 1;
+  }
+  .contact-links {
+    display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;
+    position: relative; z-index: 1;
+  }
+  .contact-btn {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 1rem 2.2rem; text-decoration: none; border: 1px solid;
+    transition: background 0.25s, color 0.25s, transform 0.2s;
+  }
+  .contact-btn.primary { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+  .contact-btn.primary:hover { background: var(--rust); border-color: var(--rust); color: var(--cream); transform: translateY(-3px); }
+  .contact-btn.secondary { background: transparent; color: var(--cream); border-color: rgba(242,234,216,0.25); }
+  .contact-btn.secondary:hover { border-color: var(--cream); transform: translateY(-3px); }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 6rem; border-top: 1px solid rgba(212,168,67,0.1);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  footer p {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.62rem;
+    letter-spacing: 0.15em; color: rgba(242,234,216,0.25);
+  }
+  footer p span { color: var(--gold); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .reveal {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    #hero { grid-template-columns: 1fr; padding: 6rem 2rem 3rem; text-align: center; }
+    .hero-visual { display: none; }
+    #story { grid-template-columns: 1fr; padding: 4rem 2rem; gap: 2rem; }
+    .story-label { writing-mode: horizontal-tb; transform: none; font-size: 2.5rem; }
+    #hobbies { padding: 4rem 1.5rem; }
+    .hobbies-header { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    .hobbies-header p { text-align: left; max-width: 100%; }
+    .bento { grid-template-columns: 1fr 1fr; grid-auto-rows: 130px; gap: 10px; }
+    .bc { grid-column: span 1 !important; grid-row: span 1 !important; border-radius: 14px; }
+    .bc .dsc { display: none !important; }
+    #projects, #world, #contact { padding: 4rem 2rem; }
+    #world { grid-template-columns: 1fr; }
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; padding: 1.5rem 2rem; }
+    .project-item { grid-template-columns: 1fr; gap: 0.5rem; }
+    .project-num { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Portfolio</a>
+  <ul class="nav-links">
+    <li><a href="#story">Story</a></li>
+    <li><a href="#hobbies">Hobbies</a></li>
+    <li><a href="#projects">Work</a></li>
+    <li><a href="#world">World</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-map-bg"></div>
+  <div class="hero-text">
+    <p class="hero-eyebrow">// Aspiring Web Developer · 23 · Est. USA</p>
+    <h1 class="hero-name">Between<br/><span>Two</span><br/>Worlds.</h1>
+    <p class="hero-sub">From the highways of America to the cobblestones of Germany — building experiences, one line of code at a time.</p>
+    <a href="#story" class="hero-cta">Discover My Story <span class="arrow">→</span></a>
+  </div>
+
+  <div class="hero-visual">
+    <div class="globe-wrap">
+      <div class="globe"></div>
+      <div class="location-pins">
+        <div class="pin usa"><div class="pin-dot"></div><div class="pin-label">🇺🇸 HOME</div></div>
+        <div class="pin de"><div class="pin-dot"></div><div class="pin-label">🇩🇪 CHAPTER 2</div></div>
+      </div>
+    </div>
+    <div class="status-tags">
+      <span class="tag active">📍 Germany</span>
+      <span class="tag">🔜 Back to USA</span>
+      <span class="tag">💻 Open to Work</span>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section id="story">
+  <div class="story-label">Story</div>
+  <div class="story-content">
+    <h2>A Life Built on <em>Curiosity</em></h2>
+    <p>Born and raised in the heart of America, I grew up with a controller in one hand and a book in the other — always chasing something <strong>new to discover</strong>. The internet became my playground, web design my canvas.</p>
+    <p>At 21, I made the boldest move of my life: packed everything and moved to <strong>Germany</strong>. It wasn't just a change of address — it was a change of lens. New language, new culture, new ways of seeing the world. That perspective lives in every project I build now.</p>
+    <p>I've designed inspiring websites, launched a photography page, and learned that the best code — like the best journeys — comes from <strong>stepping outside your comfort zone</strong>.</p>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-year">Born & Raised</div><div class="tl-desc">America — where gaming, books, and the web first sparked my imagination.</div></div>
+      <div class="tl-item"><div class="tl-year">Early 20s</div><div class="tl-desc">Dove deep into web development. Built my first websites and photography portfolio.</div></div>
+      <div class="tl-item"><div class="tl-year">Age 21</div><div class="tl-desc">Moved to Germany — a leap of faith that reshaped everything I thought I knew about life and craft.</div></div>
+      <div class="tl-item"><div class="tl-year">Age 23 — Now</div><div class="tl-desc">Building, growing, traveling — and soon returning home with a worldview no tutorial could ever teach.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOBBIES — BENTO -->
+<section id="hobbies">
+  <div class="hobbies-header reveal">
+    <h2>What <em>Fuels</em> Me</h2>
+    <p>The pursuits that shape my perspective and my code.</p>
+  </div>
+
+  <div class="bento reveal">
+
+    <!-- ROW 1 -->
+    <div class="bc games c4 r2 show-desc">
+      <span class="bg-e">🎮</span>
+      <div class="lbl">Passion #01</div>
+      <div class="ttl">Video Games</div>
+      <div class="dsc">Where storytelling, design, and interactivity collide. Every great game teaches me something about UX and emotion-driven design.</div>
+    </div>
+    <div class="bc reading c5">
+      <span class="bg-e">📚</span>
+      <div class="lbl">Passion #02</div>
+      <div class="ttl">Reading</div>
+    </div>
+    <div class="bc music c3">
+      <span class="bg-e">🎵</span>
+      <div class="lbl">Passion #03</div>
+      <div class="ttl">Music</div>
+    </div>
+
+    <!-- ROW 2 — games spans here -->
+    <div class="bc fitness c4">
+      <span class="bg-e">🏋️</span>
+      <div class="lbl">Passion #04</div>
+      <div class="ttl">Fitness</div>
+    </div>
+    <div class="bc self c4">
+      <span class="bg-e">📈</span>
+      <div class="lbl">Passion #05</div>
+      <div class="ttl">Self-Improvement</div>
+    </div>
+
+    <!-- ROW 3 -->
+    <div class="bc travel c7 r2 show-desc">
+      <span class="bg-e">✈️</span>
+      <div class="lbl">Greatest Adventure</div>
+      <div class="ttl">Traveling</div>
+      <div class="dsc">🇺🇸 Born in America. Moved to 🇩🇪 Germany at 21. Every new city rewires how I design — new colors, new rhythms, new empathy baked into every project.</div>
+    </div>
+    <div class="bc cook c5 r2 show-desc">
+      <span class="bg-e">🍳</span>
+      <div class="lbl">Passion #06</div>
+      <div class="ttl">Cooking</div>
+      <div class="dsc">Recipes are algorithms. Ingredients are variables. The kitchen is my second IDE — where logic and creativity are equally essential.</div>
+    </div>
+
+    <!-- ROW 5 -->
+    <div class="bc photo c7 show-desc">
+      <span class="bg-e">📷</span>
+      <div class="lbl">Built My Own Page</div>
+      <div class="ttl">Photography</div>
+      <div class="dsc">Every frame is a design decision — composition, light, story. I launched my own photography portfolio page from scratch.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <h2 class="reveal">Selected Work</h2>
+  <p class="section-sub reveal">Websites designed. Pages built. Stories told through code.</p>
+  <div class="projects-list">
+    <div class="project-item reveal">
+      <div class="project-num">01 //</div>
+      <div class="project-info"><h3>Photography Portfolio</h3><p>A self-built visual showcase — my eye for composition meets my passion for the web.</p></div>
+      <div class="project-tags"><span class="project-tag">HTML/CSS</span><span class="project-tag">Design</span></div>
+    </div>
+    <div class="project-item reveal">
+      <div class="project-num">02 //</div>
+      <div class="project-info"><h3>Inspiring Web Designs</h3><p>Multiple creative website designs built from concept to deployment.</p></div>
+      <div class="project-tags"><span class="project-tag">UI/UX</span><span class="project-tag">JavaScript</span></div>
+    </div>
+    <div class="project-item reveal">
+      <div class="project-num">03 //</div>
+      <div class="project-info"><h3>This Portfolio</h3><p>An interactive story of two continents, eight hobbies, and one aspiring developer.</p></div>
+      <div class="project-tags"><span class="project-tag">Creative Dev</span><span class="project-tag">Interactive</span></div>
+    </div>
+    <div class="project-item reveal">
+      <div class="project-num">04 //</div>
+      <div class="project-info"><h3>Next Project</h3><p>Something is always brewing. Check back soon — the best work is still ahead.</p></div>
+      <div class="project-tags"><span class="project-tag">Coming Soon</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- WORLD -->
+<section id="world">
+  <div class="world-text reveal">
+    <h2>Rooted in America.<br/><span>Shaped by Germany.</span></h2>
+    <p>Most developers learn from tutorials. I learned from living — navigating a foreign country, adapting to a new culture, and finding community in a place where I didn't speak the language.</p>
+    <p>That experience changed how I design. I think about users from multiple worlds now. Clarity, accessibility, and empathy aren't buzzwords to me — they're lessons from real life.</p>
+  </div>
+  <div class="country-cards reveal">
+    <div class="country-card"><div class="country-flag">🇺🇸</div><div class="country-info"><h4>United States of America</h4><p>Where I was born, raised, and first fell in love with the web. Home base, always.</p></div></div>
+    <div class="country-card"><div class="country-flag">🇩🇪</div><div class="country-info"><h4>Deutschland</h4><p>Where I grew up — for real. Two years of culture, Autobahn, and perspective shifts.</p></div></div>
+    <div class="country-card"><div class="country-flag">🌍</div><div class="country-info"><h4>The World</h4><p>Next chapter: unknown. The journey doesn't stop at any border.</p></div></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <h2 class="reveal">Let's Build<br/><span>Something Real.</span></h2>
+  <p class="reveal">Open to collaborations, freelance work, or just a good conversation.</p>
+  <div class="contact-links reveal">
+    <a href="mailto:hello@example.com" class="contact-btn primary">Send a Message →</a>
+    <a href="#projects" class="contact-btn secondary">View My Work</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 — Designed with purpose & <span>wanderlust</span></p>
+  <p>🇺🇸 → 🇩🇪 → ✨</p>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .bc, .country-card, .project-item, .tag').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%, -50%) scale(2.5)';
+      ring.style.transform = 'translate(-50%, -50%) scale(0.5)';
+      ring.style.borderColor = 'var(--rust)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+      ring.style.transform = 'translate(-50%, -50%) scale(1)';
+      ring.style.borderColor = 'var(--gold)';
+    });
+  });
+
+  // SCROLL REVEAL
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { setTimeout(() => e.target.classList.add('visible'), 80); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // TIMELINE stagger
+  const tlObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.tl-item').forEach((item, i) => setTimeout(() => item.classList.add('visible'), i * 180));
+        tlObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  const timeline = document.querySelector('.timeline');
+  if (timeline) tlObserver.observe(timeline);
+
+  // NAV hide on scroll
+  let lastScroll = 0;
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    const current = window.scrollY;
+    nav.style.transform = (current > lastScroll && current > 120) ? 'translateY(-100%)' : 'translateY(0)';
+    lastScroll = current;
+  });
+  nav.style.transition = 'transform 0.4s ease';
+</script>
+</body>
+</html>
